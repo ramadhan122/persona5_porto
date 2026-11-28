@@ -1,0 +1,900 @@
+/* ========================================
+    1. VARIABLES & RESET
+======================================== */
+
+:root {
+    color-scheme: dark;
+
+    --red: #e60012;
+    --black: #0b0b0b;
+    --white: #ffffff;
+    --pink: #ffd3d7;
+
+    --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+    --body: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+
+    box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: inherit;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    background: var(--red);
+    color: var(--white);
+
+    font-family: var(--body);
+    font-size: 1.25rem;
+    line-height: 1.35;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+    2. BACKGROUND EFFECTS
+======================================== */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+
+    background: var(--black);
+    clip-path: polygon(0 0,
+            46% 0,
+            38% 28%,
+            52% 52%,
+            30% 100%,
+            0 100%);
+
+    animation: shift 6s ease-in-out infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+
+    background: var(--white);
+    clip-path: polygon(100% 64%,
+            100% 100%,
+            64% 100%,
+            80% 82%);
+
+    animation: sway 5s ease-in-out infinite alternate;
+}
+
+.dots {
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+
+    background:
+        radial-gradient(rgba(0, 0, 0, 0.3) 22%,
+            transparent 25%) 0 0 / 18px 18px;
+
+    animation: drift 3s linear infinite;
+}
+
+.slash {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+
+    background: var(--white);
+    pointer-events: none;
+
+    animation: swipe 0.85s 0.1s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+
+/* ========================================
+    3. ANIMATIONS
+======================================== */
+
+@keyframes drift {
+    to {
+        transform: translate(18px, 18px);
+    }
+}
+
+@keyframes shift {
+    to {
+        clip-path: polygon(0 0,
+                52% 0,
+                44% 30%,
+                46% 56%,
+                36% 100%,
+                0 100%);
+    }
+}
+
+@keyframes sway {
+    to {
+        translate: -3vw -2vh;
+    }
+}
+
+@keyframes swipe {
+    from {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    to {
+        clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+        visibility: hidden;
+    }
+}
+
+@keyframes slam {
+    from {
+        opacity: 0;
+        translate: -90px 0;
+        scale: 1.4;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        translate: -34px 0;
+    }
+}
+
+@keyframes navIn {
+    from {
+        opacity: 0;
+        translate: -120% 0;
+    }
+}
+
+@keyframes glow {
+
+    0%,
+    100% {
+        background: var(--white);
+    }
+
+    50% {
+        background: var(--pink);
+    }
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.4;
+    }
+}
+
+@keyframes flick {
+
+    0%,
+    90%,
+    100% {
+        opacity: 1;
+    }
+
+    92% {
+        opacity: 0.25;
+    }
+
+    94% {
+        opacity: 1;
+    }
+
+    96% {
+        opacity: 0.4;
+    }
+}
+
+@keyframes pip {
+    from {
+        transform: skewX(-20deg) scaleY(0);
+        opacity: 0;
+    }
+}
+
+@keyframes wipe {
+    from {
+        clip-path: polygon(0 4%, 0 0, 0 2%, 0 100%, 0 96%);
+    }
+}
+
+
+/* ========================================
+    4. MAIN LAYOUT
+======================================== */
+
+.wrap {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    grid-template-columns: minmax(260px, 34%) 1fr;
+    gap: 3vw;
+
+    min-height: 100vh;
+    padding: 5vh 4vw;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+
+/* ========================================
+    5. SIDEBAR & HEADING
+======================================== */
+
+.call {
+    display: inline-block;
+    align-self: flex-start;
+
+    margin: 0 0 1rem;
+    padding: 0.2em 0.8em;
+
+    background: var(--red);
+    color: var(--white);
+
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.06em;
+
+    rotate: -2deg;
+
+    animation:
+        rise 0.6s 0.9s backwards,
+        flick 6s 2.5s infinite;
+}
+
+h1 {
+    margin: 0 0 1.8rem;
+
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(3rem, 8vw, 6.2rem);
+    line-height: 1;
+
+    text-transform: uppercase;
+
+    animation: slam 0.6s 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+h1 span {
+    display: inline-block;
+    padding: 0 0.18em;
+    transform: skewX(-8deg);
+}
+
+h1 span:first-child {
+    background: var(--white);
+    color: var(--black);
+    rotate: -3deg;
+}
+
+h1 span:last-child {
+    margin-top: 0.12em;
+    margin-left: 0.3em;
+
+    background: var(--black);
+    color: var(--white);
+
+    rotate: 2deg;
+    box-shadow: 6px 6px 0 var(--red);
+}
+
+
+/* ========================================
+    6. NAVIGATION
+======================================== */
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+nav button {
+    all: unset;
+    box-sizing: border-box;
+    display: block;
+    cursor: pointer;
+
+    padding: 0.3em 1.4em 0.3em 0.7em;
+
+    background: var(--black);
+    color: var(--white);
+    border-left: 10px solid var(--red);
+
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+
+    clip-path: polygon(0 10%, 100% 0, 95% 100%, 3% 90%);
+
+    transition:
+        scale 0.18s,
+        translate 0.18s,
+        background 0.18s,
+        color 0.18s;
+
+    animation: navIn 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) var(--d, 0s) backwards;
+}
+
+nav button:nth-child(odd) {
+    rotate: -2deg;
+}
+
+nav button:nth-child(even) {
+    rotate: 1.5deg;
+}
+
+nav button:nth-child(1) {
+    --d: 1.05s;
+}
+
+nav button:nth-child(2) {
+    --d: 1.15s;
+}
+
+nav button:nth-child(3) {
+    --d: 1.25s;
+}
+
+nav button:nth-child(4) {
+    --d: 1.35s;
+}
+
+nav button:hover {
+    scale: 1.06;
+    background: var(--white);
+    color: var(--black);
+}
+
+nav button[aria-selected="true"] {
+    background: var(--white);
+    color: var(--red);
+
+    scale: 1.12;
+    translate: 24px 0;
+
+    border-left-color: var(--black);
+    border-bottom: 6px solid var(--black);
+
+    animation:
+        navIn 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) var(--d, 0s) backwards,
+        glow 1.4s ease-in-out infinite;
+}
+
+nav button:focus-visible {
+    outline: 3px solid var(--white);
+    outline-offset: 3px;
+}
+
+.hint {
+    margin-top: 1.4rem;
+
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 700;
+    font-style: italic;
+
+    animation:
+        rise 0.6s 1.5s backwards,
+        blink 2.4s 2.2s ease-in-out infinite;
+}
+
+
+/* ========================================
+    7. CONTENT PANEL
+======================================== */
+
+.panel {
+    align-self: center;
+    min-height: 55vh;
+
+    padding: clamp(1.2rem, 3vw, 2.4rem);
+
+    background: var(--black);
+    border-left: 10px solid var(--white);
+
+    rotate: -0.5deg;
+
+    clip-path: polygon(0 4%,
+            4% 0,
+            100% 2%,
+            97% 100%,
+            2% 96%);
+
+    animation: wipe 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.panel h2 {
+    display: inline-block;
+
+    margin: 0 0 1rem;
+    padding: 0 0.35em;
+
+    background: var(--red);
+    color: var(--white);
+    border: 3px solid var(--white);
+
+    font-family: var(--display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 400;
+    text-transform: uppercase;
+
+    rotate: -2deg;
+}
+
+.panel p {
+    max-width: 60ch;
+    margin: 0.4rem 0 1rem;
+}
+
+.panel>* {
+    animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+.panel>*:nth-child(1) {
+    animation-delay: 0.15s;
+}
+
+.panel>*:nth-child(2) {
+    animation-delay: 0.25s;
+}
+
+.panel>*:nth-child(3) {
+    animation-delay: 0.33s;
+}
+
+.panel>*:nth-child(4) {
+    animation-delay: 0.41s;
+}
+
+.panel>*:nth-child(5) {
+    animation-delay: 0.49s;
+}
+
+.panel>*:nth-child(6) {
+    animation-delay: 0.57s;
+}
+
+
+/* ========================================
+    8. SKILL STATS
+======================================== */
+
+.stat {
+    display: grid;
+    grid-template-columns: 9ch 1fr auto;
+    align-items: center;
+    gap: 1rem;
+
+    margin: 0.9rem 0;
+}
+
+.stat b {
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pips {
+    display: flex;
+    gap: 6px;
+}
+
+.pips i {
+    width: clamp(14px, 3vw, 26px);
+    height: 18px;
+
+    background: rgba(255, 255, 255, 0.16);
+
+    transform: skewX(-20deg);
+}
+
+.pips i.on {
+    background: var(--red);
+    box-shadow: 0 0 0 2px var(--white);
+
+    animation: pip 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+.rank {
+    color: var(--white);
+    font-weight: 700;
+    font-style: italic;
+}
+
+
+/* ========================================
+    9. PROJECT CARDS
+======================================== */
+
+.proj {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.card {
+    display: block;
+
+    padding: 1rem 1.2rem;
+
+    background: var(--white);
+    color: var(--black);
+    border-left: 10px solid var(--red);
+
+    text-decoration: none;
+
+    clip-path: polygon(0 8%, 100% 0, 98% 100%, 1% 92%);
+
+    transition:
+        background 0.15s,
+        color 0.15s,
+        transform 0.15s;
+
+    animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+.card:nth-child(1) {
+    animation-delay: 0.3s;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.42s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 0.54s;
+}
+
+.card:hover,
+.card:focus-visible {
+    background: var(--red);
+    color: var(--white);
+
+    transform: translateX(8px) rotate(-1deg);
+
+    outline: none;
+}
+
+.card h3 {
+    margin: 0;
+
+    font-family: var(--display);
+    font-size: 1.7rem;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.card p {
+    margin: 0.2rem 0 0;
+}
+
+.tag {
+    color: var(--red);
+    font-weight: 700;
+    font-style: italic;
+}
+
+.card:hover .tag,
+.card:focus-visible .tag {
+    color: var(--black);
+}
+
+
+/* ========================================
+    10. CONTACT LINKS
+======================================== */
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.links a {
+    padding: 0.3em 1em;
+
+    background: var(--red);
+    color: var(--white);
+
+    font-family: var(--display);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+
+    animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+
+    transition:
+        transform 0.15s,
+        background 0.15s,
+        color 0.15s;
+}
+
+.links a:nth-child(1) {
+    animation-delay: 0.3s;
+}
+
+.links a:nth-child(2) {
+    animation-delay: 0.4s;
+}
+
+.links a:nth-child(3) {
+    animation-delay: 0.5s;
+}
+
+.links a:hover,
+.links a:focus-visible {
+    background: var(--white);
+    color: var(--black);
+
+    transform: translateY(-4px);
+
+    outline: none;
+}
+
+
+/* ========================================
+    11. RESPONSIVE
+======================================== */
+
+@media (max-width: 760px) {
+    .wrap {
+        grid-template-columns: 1fr;
+        padding: 3vh 5vw 6vh;
+    }
+
+    .side {
+        justify-content: flex-start;
+    }
+
+    nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    nav button {
+        font-size: 1.4rem;
+    }
+
+    nav button[aria-selected="true"] {
+        translate: 0 0;
+    }
+
+    .hint {
+        display: none;
+    }
+
+    .stat {
+        grid-template-columns: 7ch 1fr auto;
+    }
+}
+
+
+/* ========================================
+    12. REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dots,
+    body::before,
+    body::after,
+    .call,
+    .hint {
+        animation-iteration-count: 1 !important;
+    }
+
+    nav button[aria-selected="true"] {
+        animation: navIn 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) var(--d, 0s) backwards;
+    }
+}
+
+
+/* GitHub Projects */
+.proj {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.proj .card {
+    min-width: 0;
+}
+
+.proj .card h3 {
+    overflow-wrap: anywhere;
+}
+
+.proj .card p {
+    overflow-wrap: anywhere;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.tag-list .tag {
+    display: inline-block;
+}
+
+.proj .card a {
+    display: inline-block;
+    margin-top: 8px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* GitHub Skills */
+.github-skill {
+    margin: 18px 0;
+}
+
+.github-skill-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.github-skill-track {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.18);
+    transform: skewX(-15deg);
+}
+
+.github-skill-bar {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.6s ease;
+}
+
+@media (max-width: 760px) {
+    .proj {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* SINGLE SCREEN - KEEP ORIGINAL PERSONA 5 LAYOUT */
+
+html,
+body {
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Pertahankan posisi dan komposisi layout asli */
+.wrap {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* Panel tidak mengubah posisi layout */
+main {
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+.panel {
+    max-height: 100%;
+    overflow: hidden;
+}
+
+/* Mobile tetap mengikuti layout asli */
+@media (max-width: 760px) {
+    .wrap {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    main {
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+/* =====================================
+   FIXED VIEWPORT - PERSONA 5 PORTFOLIO
+===================================== */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    min-height: 100dvh;
+}
+
+/* Pertahankan layout dan posisi desain awal */
+.wrap {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* Area konten tidak membuat halaman ikut scroll */
+main {
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+/* Panel biasa tidak memiliki scroll */
+.panel {
+    max-height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Hanya panel proyek yang boleh scroll */
+#p-proj {
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) transparent;
+}
+
+/* Chrome, Edge, Safari */
+#p-proj::-webkit-scrollbar {
+    width: 6px;
+}
+
+#p-proj::-webkit-scrollbar-thumb {
+    background: var(--red);
+    border-radius: 10px;
+}
+
+#p-proj::-webkit-scrollbar-track {
+    background: transparent;
+}

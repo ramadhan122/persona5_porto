@@ -1,16 +1,124 @@
+
 ---
+import MainLayout from "../layouts/MainLayout.astro";
+import Skills from "../components/Skills.astro";
+import Projects from "../components/Projects.astro";
+import "../styles/global.css";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<MainLayout
+    title="Portofolio — Phantom"
+    description="Portofolio Ramadhan Sulthon Alfanie"
+>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="slash" aria-hidden="true"></div>
+
+    <div class="wrap">
+
+        <header class="side">
+            <p class="call">Saya datang untuk mencuri perhatianmu</p>
+
+            <h1>
+                <span>Ramadhan</span>
+                <br>
+                <span>Sulthon</span>
+				<br>
+            </h1>
+            <p class="kana" lang="ja">ラマダン スルトン アルファニー</p>
+
+            <nav role="tablist" aria-label="Menu utama">
+                <button
+                    role="tab"
+                    id="t-about"
+                    aria-selected="true"
+                    aria-controls="p-about"
+                >
+                    Profil
+                </button>
+
+                <button
+                    role="tab"
+                    id="t-stats"
+                    aria-selected="false"
+                    aria-controls="p-stats"
+                >
+                    Skill
+                </button>
+
+                <button
+                    role="tab"
+                    id="t-proj"
+                    aria-selected="false"
+                    aria-controls="p-proj"
+                >
+                    Proyek
+                </button>
+
+                <button
+                    role="tab"
+                    id="t-contact"
+                    aria-selected="false"
+                    aria-controls="p-contact"
+                >
+                    Kontak
+                </button>
+            </nav>
+
+            <p class="hint">
+                Gunakan tombol panah atas/bawah untuk berpindah menu
+            </p>
+        </header>
+
+        <main>
+            <section
+                class="panel"
+                id="p-about"
+                role="tabpanel"
+                aria-labelledby="t-about"
+            >
+                <h2>Profil</h2>
+
+                <p>
+                    Halo, saya Nama Kamu, seorang web developer
+                    yang suka membuat antarmuka yang berani,
+                    cepat, dan punya karakter.
+                </p>
+
+                <p>
+                    Saya mengerjakan situs, aplikasi web,
+                    dan desain UI.
+                </p>
+            </section>
+
+            <Skills />
+
+            <Projects />
+
+            <section
+                class="panel"
+                id="p-contact"
+                role="tabpanel"
+                aria-labelledby="t-contact"
+                hidden
+            >
+                <h2>Kontak</h2>
+
+                <p>
+                    Punya proyek atau ingin ngobrol?
+                    Silakan hubungi saya.
+                </p>
+
+                <div class="links">
+                    <a href="mailto:ramadhansulthonalfanie.com">Email</a>
+                    <a href="https://github.com/ramadhan122">GitHub</a>
+                    <a href="https://linkedin.com/in/ramadhan-sulthon-alfanie-2595b0280">LinkedIn</a>
+                </div>
+            </section>
+        </main>
+
+    </div>
+	<script>
+		import "../scripts/navigation.js";
+		import "../scripts/github.js";
+	</script>
+</MainLayout>
