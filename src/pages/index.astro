@@ -19,10 +19,10 @@ import "../styles/global.css";
             <p class="call">Saya datang untuk mencuri perhatianmu</p>
 
             <h1>
-                <span>Ramadhan</span>
+                <span id="sidebar-first-name">Ramadhan</span>
                 <br>
-                <span>Sulthon</span>
-				<br>
+                <span id="sidebar-last-name">Sulthon</span>
+                <br>
             </h1>
             <p class="kana" lang="ja">ラマダン スルトン アルファニー</p>
 
@@ -78,15 +78,12 @@ import "../styles/global.css";
             >
                 <h2>Profil</h2>
 
-                <p>
-                    Halo, saya Nama Kamu, seorang web developer
-                    yang suka membuat antarmuka yang berani,
-                    cepat, dan punya karakter.
+                <p id="profile-title">
+                    Informatics Engineering Graduate
                 </p>
 
-                <p>
-                    Saya mengerjakan situs, aplikasi web,
-                    dan desain UI.
+                <p id="profile-bio">
+                    Memuat deskripsi profil...
                 </p>
             </section>
 
@@ -109,16 +106,94 @@ import "../styles/global.css";
                 </p>
 
                 <div class="links">
-                    <a href="mailto:ramadhansulthonalfanie.com">Email</a>
-                    <a href="https://github.com/ramadhan122">GitHub</a>
-                    <a href="https://linkedin.com/in/ramadhan-sulthon-alfanie-2595b0280">LinkedIn</a>
+                    <a id="contact-email" href="mailto:ramadhansulthonalfanie@gmail.com">
+                        Email
+                    </a>
+
+                    <a
+                        id="contact-github"
+                        href="https://github.com/ramadhan122"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub
+                    </a>
+
+                    <a
+                        id="contact-linkedin"
+                        href="https://linkedin.com/in/ramadhan-sulthon-alfanie-2595b0280"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        LinkedIn
+                    </a>
                 </div>
             </section>
         </main>
 
     </div>
 	<script>
-		import "../scripts/navigation.js";
-		import "../scripts/github.js";
-	</script>
+        import "../scripts/navigation.js";
+        import "../scripts/github.js";
+        import { supabase } from "../lib/supabase.js";
+
+        async function loadProfile() {
+            const { data, error } = await supabase
+                .from("profile")
+                .select("*")
+                .eq("id", 1)
+                .single();
+
+            if (error) {
+                console.error("Gagal mengambil profil:", error.message);
+                return;
+            }
+
+            // Nama sidebar
+            const nameParts = (data.full_name || "").trim().split(/\s+/);
+
+            const firstName = document.querySelector("#sidebar-first-name");
+            const lastName = document.querySelector("#sidebar-last-name");
+
+            if (firstName) {
+                firstName.textContent = nameParts.shift() || "";
+            }
+
+            if (lastName) {
+                lastName.textContent = nameParts.join(" ");
+            }
+
+            // Jabatan dan deskripsi
+            const profileTitle = document.querySelector("#profile-title");
+            const profileBio = document.querySelector("#profile-bio");
+
+            if (profileTitle) {
+                profileTitle.textContent = data.title || "";
+            }
+
+            if (profileBio) {
+                profileBio.textContent = data.bio || "";
+            }
+
+            // Email
+            const emailLink = document.querySelector<HTMLAnchorElement>("#contact-email");
+            if (emailLink) {
+                emailLink.href = `mailto:${data.email || ""}`;
+            }
+
+            // GitHub
+            const githubLink = document.querySelector<HTMLAnchorElement>("#contact-github");
+            if (githubLink) {
+                githubLink.href = data.github_url || "#";
+            }
+
+            // LinkedIn
+            const linkedinLink = document.querySelector<HTMLAnchorElement>("#contact-linkedin");
+            if (linkedinLink) {
+                linkedinLink.href = data.linkedin_url || "#";
+            }
+        }
+
+        loadProfile();
+    </script>
 </MainLayout>

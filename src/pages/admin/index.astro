@@ -1,0 +1,310 @@
+
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+---
+
+<MainLayout
+    title="Admin Dashboard — Phantom"
+    description="Dashboard pengelolaan portfolio"
+>
+    <main class="admin-page">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">PHANTOM / ADMINISTRATION</p>
+                <h1>DASHBOARD</h1>
+            </div>
+
+            <button id="logout-button" class="logout-button">
+                LOGOUT
+            </button>
+        </header>
+
+        <section class="admin-card">
+            <h2>EDIT PROFILE</h2>
+            <p class="description">
+                Perubahan di sini akan langsung disimpan ke database.
+            </p>
+
+            <form id="profile-form">
+                <div class="field">
+                    <label for="full_name">NAMA LENGKAP</label>
+                    <input id="full_name" type="text" required />
+                </div>
+
+                <div class="field">
+                    <label for="title">JABATAN / PROFESI</label>
+                    <input id="title" type="text" />
+                </div>
+
+                <div class="field">
+                    <label for="bio">DESKRIPSI</label>
+                    <textarea id="bio" rows="5"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="location">LOKASI</label>
+                    <input id="location" type="text" />
+                </div>
+
+                <div class="field">
+                    <label for="email">EMAIL</label>
+                    <input id="email" type="email" />
+                </div>
+
+                <div class="field">
+                    <label for="github_url">GITHUB URL</label>
+                    <input id="github_url" type="url" />
+                </div>
+
+                <div class="field">
+                    <label for="linkedin_url">LINKEDIN URL</label>
+                    <input id="linkedin_url" type="url" />
+                </div>
+
+                <div class="field">
+                    <label for="photo_url">FOTO PROFIL URL</label>
+                    <input id="photo_url" type="url" />
+                </div>
+
+                <p id="form-message" role="status"></p>
+
+                <button type="submit" id="save-button">
+                    SAVE CHANGES
+                </button>
+            </form>
+        </section>
+    </main>
+</MainLayout>
+
+<script>
+    import { supabase } from "../../lib/supabase.js";
+
+    const ADMIN_ID = "15866463-8336-4435-b8e1-e0365c36bcd4";
+
+    const form = document.querySelector<HTMLFormElement>("#profile-form");
+    const message = document.querySelector<HTMLParagraphElement>("#form-message");
+    const saveButton = document.querySelector<HTMLButtonElement>("#save-button");
+    const logoutButton = document.querySelector<HTMLButtonElement>("#logout-button");
+
+    const fullName = document.querySelector<HTMLInputElement>("#full_name");
+    const title = document.querySelector<HTMLInputElement>("#title");
+    const bio = document.querySelector<HTMLTextAreaElement>("#bio");
+    const locationInput = document.querySelector<HTMLInputElement>("#location");
+    const email = document.querySelector<HTMLInputElement>("#email");
+    const githubUrl = document.querySelector<HTMLInputElement>("#github_url");
+    const linkedinUrl = document.querySelector<HTMLInputElement>("#linkedin_url");
+    const photoUrl = document.querySelector<HTMLInputElement>("#photo_url");
+
+    if (
+        !form || !message || !saveButton || !logoutButton ||
+        !fullName || !title || !bio || !locationInput ||
+        !email || !githubUrl || !linkedinUrl || !photoUrl
+    ) {
+        throw new Error("Elemen dashboard tidak ditemukan.");
+    }
+
+    // Periksa sesi dan identitas admin
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session || session.user.id !== ADMIN_ID) {
+        await supabase.auth.signOut();
+        window.location.replace("/admin/login");
+    } else {
+        // Ambil data profil dari Supabase
+        const { data, error } = await supabase
+            .from("profile")
+            .select("*")
+            .eq("id", 1)
+            .single();
+
+        if (error) {
+            message.textContent = "Gagal mengambil profil: " + error.message;
+        } else {
+            fullName.value = data.full_name ?? "";
+            title.value = data.title ?? "";
+            bio.value = data.bio ?? "";
+            locationInput.value = data.location ?? "";
+            email.value = data.email ?? "";
+            githubUrl.value = data.github_url ?? "";
+            linkedinUrl.value = data.linkedin_url ?? "";
+            photoUrl.value = data.photo_url ?? "";
+        }
+    }
+
+    // Simpan perubahan profil
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        saveButton.disabled = true;
+        saveButton.textContent = "SAVING...";
+        message.textContent = "";
+
+        const { error } = await supabase
+            .from("profile")
+            .update({
+                full_name: fullName.value.trim(),
+                title: title.value.trim(),
+                bio: bio.value.trim(),
+                location: locationInput.value.trim(),
+                email: email.value.trim(),
+                github_url: githubUrl.value.trim(),
+                linkedin_url: linkedinUrl.value.trim(),
+                photo_url: photoUrl.value.trim()
+            })
+            .eq("id", 1);
+
+        if (error) {
+            message.textContent = "Gagal menyimpan: " + error.message;
+            message.className = "error";
+        } else {
+            message.textContent = "Profil berhasil diperbarui!";
+            message.className = "success";
+        }
+
+        saveButton.disabled = false;
+        saveButton.textContent = "SAVE CHANGES";
+    });
+
+    // Logout
+    logoutButton.addEventListener("click", async () => {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            message.textContent = "Gagal logout: " + error.message;
+            return;
+        }
+
+        window.location.replace("/admin/login");
+    });
+</script>
+
+<style>
+    .admin-page {
+        min-height: 100dvh;
+        box-sizing: border-box;
+        padding: 35px;
+        background: #111;
+        color: white;
+        font-family: "Barlow Condensed", sans-serif;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        max-width: 850px;
+        margin: 0 auto 30px;
+    }
+
+    .eyebrow {
+        color: #e60012;
+        font-weight: 700;
+        letter-spacing: 3px;
+    }
+
+    h1, h2 {
+        font-family: "Anton", sans-serif;
+        margin: 5px 0;
+    }
+
+    h1 {
+        font-size: 42px;
+    }
+
+    h2 {
+        font-size: 28px;
+    }
+
+    .admin-card {
+        max-width: 850px;
+        margin: auto;
+        padding: 30px;
+        background: #191919;
+        border: 2px solid #e60012;
+        box-shadow: 8px 8px 0 #e60012;
+    }
+
+    .description {
+        color: #aaa;
+        margin-bottom: 25px;
+    }
+
+    .field {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    input, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        background: #292929;
+        border: 1px solid #555;
+        color: white;
+        outline: none;
+        font: inherit;
+        font-size: 17px;
+    }
+
+    input:focus, textarea:focus {
+        border-color: #e60012;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    #form-message {
+        min-height: 20px;
+    }
+
+    .success {
+        color: #55d88a;
+    }
+
+    .error {
+        color: #ff5b5b;
+    }
+
+    button {
+        padding: 13px 22px;
+        border: none;
+        background: #e60012;
+        color: white;
+        font-family: "Anton", sans-serif;
+        font-size: 17px;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .logout-button {
+        background: #333;
+        border: 1px solid #e60012;
+    }
+
+    @media (max-width: 600px) {
+        .admin-page {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .admin-card {
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+        }
+    }
+</style>

@@ -898,3 +898,18 @@ main {
 #p-proj::-webkit-scrollbar-track {
     background: transparent;
 }
+
+#profile-photo-display {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    object-position: center;
+    border: 4px solid var(--red);
+    box-shadow: 8px 8px 0 #111;
+    transform: skew(-3deg);
+    margin-bottom: 20px;
+}
+
+#profile-photo-display[hidden] {
+    display: none;
+}

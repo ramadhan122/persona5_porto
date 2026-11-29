@@ -1,0 +1,212 @@
+
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+---
+
+<MainLayout
+    title="Admin Login — Phantom"
+    description="Login administrator portfolio"
+>
+    <main class="login-page">
+        <div class="login-card">
+            <div class="brand">PHANTOM<span>.</span></div>
+
+            <p class="eyebrow">ADMINISTRATION ACCESS</p>
+            <h1>LOGIN</h1>
+            <p class="subtitle">Masuk untuk mengelola portfolio.</p>
+
+            <form id="login-form">
+                <label for="email">EMAIL</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email administrator"
+                    autocomplete="username"
+                    required
+                />
+
+                <label for="password">PASSWORD</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                />
+
+                <p id="login-message" role="alert"></p>
+
+                <button type="submit" id="login-button">
+                    SIGN IN
+                </button>
+            </form>
+
+            <a href="/" class="back-link">← Kembali ke Portfolio</a>
+        </div>
+    </main>
+</MainLayout>
+
+<script>
+    import { supabase } from "../../lib/supabase.js";
+
+    const form = document.querySelector<HTMLFormElement>("#login-form");
+    const message = document.querySelector<HTMLParagraphElement>("#login-message");
+    const button = document.querySelector<HTMLButtonElement>("#login-button");
+    const emailInput = document.querySelector<HTMLInputElement>("#email");
+    const passwordInput = document.querySelector<HTMLInputElement>("#password");
+
+    // Pastikan semua elemen tersedia
+    if (!form || !message || !button || !emailInput || !passwordInput) {
+        throw new Error("Elemen form login tidak ditemukan.");
+    }
+
+    // Periksa sesi login
+    const ADMIN_ID = "15866463-8336-4435-b8e1-e0365c36bcd4";
+
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (session?.user.id === ADMIN_ID) {
+        window.location.replace("/admin/");
+    } else if (session) {
+        await supabase.auth.signOut();
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        button.disabled = true;
+        button.textContent = "CHECKING...";
+        message.textContent = "";
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) {
+            message.textContent = error.message;
+            button.disabled = false;
+            button.textContent = "SIGN IN";
+            return;
+        }
+
+        window.location.replace("/admin/");
+    });
+</script>
+
+<style>
+    .login-page {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #111;
+        color: white;
+        font-family: "Barlow Condensed", sans-serif;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 40px;
+        background: #191919;
+        border: 2px solid #e60012;
+        box-shadow: 10px 10px 0 #e60012;
+    }
+
+    .brand {
+        font-family: "Anton", sans-serif;
+        font-size: 30px;
+        margin-bottom: 35px;
+    }
+
+    .brand span {
+        color: #e60012;
+    }
+
+    .eyebrow {
+        color: #e60012;
+        letter-spacing: 3px;
+        font-weight: 700;
+    }
+
+    h1 {
+        font-family: "Anton", sans-serif;
+        font-size: 58px;
+        margin: 5px 0;
+        transform: skew(-5deg);
+    }
+
+    .subtitle {
+        color: #aaa;
+        margin-bottom: 30px;
+    }
+
+    label {
+        display: block;
+        margin: 18px 0 7px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        background: #292929;
+        border: 1px solid #555;
+        color: white;
+        outline: none;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 17px;
+    }
+
+    input:focus {
+        border-color: #e60012;
+    }
+
+    #login-message {
+        min-height: 20px;
+        color: #ff5b5b;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 10px;
+        border: none;
+        background: #e60012;
+        color: white;
+        font-family: "Anton", sans-serif;
+        font-size: 20px;
+        cursor: pointer;
+        transform: skew(-4deg);
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 30px;
+        color: #aaa;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: white;
+    }
+
+    @media (max-width: 480px) {
+        .login-card {
+            padding: 28px 22px;
+        }
+    }
+</style>
