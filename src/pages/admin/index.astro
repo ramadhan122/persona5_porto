@@ -61,9 +61,13 @@ import MainLayout from "../../layouts/MainLayout.astro";
                     <input id="linkedin_url" type="url" />
                 </div>
 
-                <div class="field">
-                    <label for="photo_url">FOTO PROFIL URL</label>
-                    <input id="photo_url" type="url" />
+                <div class="form-group">
+                    <label for="photo_url">URL Foto Profil</label>
+                    <input
+                        type="url"
+                        id="photo_url"
+                        placeholder="https://res.cloudinary.com/..."
+                    />
                 </div>
 
                 <p id="form-message" role="status"></p>

@@ -1,3 +1,4 @@
+
 <section
     class="panel"
     id="p-stats"
@@ -6,7 +7,73 @@
     tabindex="0"
     hidden
 >
-    <h2>Skill</h2>
-    <p id="skills-status">Menganalisis bahasa pemrograman dari GitHub...</p>
-    <div id="github-skills" aria-live="polite"></div>
+    <div class="skill-switch" role="tablist" aria-label="Skill dan Stack">
+        <button
+            type="button"
+            class="skill-switch-btn active"
+            id="tab-skill"
+            role="tab"
+            aria-selected="true"
+            aria-controls="skill-content"
+        >
+            Skill
+        </button>
+
+        <button
+            type="button"
+            class="skill-switch-btn"
+            id="tab-stack"
+            role="tab"
+            aria-selected="false"
+            aria-controls="stack-content"
+        >
+            Stack
+        </button>
+    </div>
+
+    <div id="skill-content" role="tabpanel" aria-labelledby="tab-skill">
+        <div class="skill-list">
+            <span>Web Development</span>
+            <span>Backend Development</span>
+            <span>Database Management</span>
+            <span>REST API Integration</span>
+            <span>UI/UX Design</span>
+            <span>Hardware & Software Troubleshooting</span>
+            <span>Photography</span>
+            <span>Photo Editing</span>
+        </div>
+    </div>
+
+    <div
+        id="stack-content"
+        role="tabpanel"
+        aria-labelledby="tab-stack"
+        hidden
+    >
+        <p id="skills-status">
+            Menganalisis bahasa pemrograman dari GitHub...
+        </p>
+        <div id="github-skills" aria-live="polite"></div>
+    </div>
 </section>
+
+<script>
+    const skillTab = document.querySelector("#tab-skill");
+    const stackTab = document.querySelector("#tab-stack");
+    const skillContent = document.querySelector<HTMLElement>("#skill-content");
+    const stackContent = document.querySelector<HTMLElement>("#stack-content");
+
+    function switchSkillTab(showStack: boolean) {
+        skillTab?.classList.toggle("active", !showStack);
+        stackTab?.classList.toggle("active", showStack);
+
+        skillTab?.setAttribute("aria-selected", String(!showStack));
+        stackTab?.setAttribute("aria-selected", String(showStack));
+
+        if (skillContent) skillContent.hidden = showStack;
+        if (stackContent) stackContent.hidden = !showStack;
+    }
+
+    skillTab?.addEventListener("click", () => switchSkillTab(false));
+    stackTab?.addEventListener("click", () => switchSkillTab(true));
+</script>

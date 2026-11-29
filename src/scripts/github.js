@@ -46,8 +46,7 @@ async function fetchRepositories() {
         .sort(
             (a, b) =>
                 new Date(b.updated_at) - new Date(a.updated_at)
-        )
-        .slice(0, 8);
+        );
 }
 
 // Mengambil statistik bahasa dari repositori
@@ -185,7 +184,7 @@ function renderSkills(skills) {
     }
 
     skillStatus.textContent =
-        "Bahasa pemrograman berdasarkan aktivitas repositori publik";
+        "Languages & Technologies berdasarkan repositori publik GitHub.";
 
     skills.forEach(skill => {
         const stat = createElement("div", "github-skill");
