@@ -134,7 +134,7 @@ function renderProjects(repositories) {
     }
 
     projectStatus.textContent =
-        `${repositories.length} proyek terbaru dari GitHub`;
+        `${repositories.length} proyek publik dari GitHub`;
 
     repositories.forEach(repo => {
         const card = createElement("article", "card");

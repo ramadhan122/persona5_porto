@@ -318,6 +318,7 @@ h1 span:last-child {
 nav {
     display: flex;
     flex-direction: column;
+    transform: translateY(-12px);
     gap: 0.7rem;
 }
 
@@ -534,6 +535,74 @@ nav button:focus-visible {
     color: var(--white);
     font-weight: 700;
     font-style: italic;
+}
+
+/* ========================================
+   PANEL SKILL: header tetap, isi scroll
+======================================== */
+
+#p-stats {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Tombol Skill / Stack: tidak ikut scroll */
+#p-stats .skill-switch {
+    flex-shrink: 0;
+}
+
+/* Area isi: yang boleh scroll */
+#skill-content,
+#stack-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) transparent;
+}
+
+/* Tab Stack: teks status/judul tetap, hanya daftar bahasa yang scroll */
+#stack-content:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-right: 0;
+}
+
+#skills-status {
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+#github-skills {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) transparent;
+}
+
+/* Kalau judul "Languages & Technologies..." dibuat oleh github.js
+   di dalam #github-skills, elemen pertama itu dibuat menempel di atas */
+
+
+#skill-content::-webkit-scrollbar,
+#github-skills::-webkit-scrollbar {
+    width: 4px;
+}
+
+#skill-content::-webkit-scrollbar-thumb,
+#github-skills::-webkit-scrollbar-thumb {
+    background: var(--red);
+    border-radius: 10px;
 }
 
 
@@ -916,20 +985,361 @@ main {
     overflow: hidden;
 }
 
-/* Mobile tetap mengikuti layout asli */
+/* ========================================
+   MOBILE ONLY - PERSONA 5 PORTFOLIO
+   Import SETELAH global.css
+======================================== */
+
 @media (max-width: 760px) {
-    .wrap {
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
+
+    /* ---------- Layout utama ---------- */
+    html,
+    body {
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
     }
 
+    .wrap {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 1.1rem;
+        padding: 2.5vh 5vw 3vh;
+        height: 100dvh;
+    }
+
+    /* ---------- Sidebar / header ---------- */
+    .side {
+        justify-content: flex-start;
+    }
+
+    .call {
+        margin: 0 0 0.6rem;
+        font-size: 1rem;
+    }
+
+    /* Nama: tetap 3 baris (first / middle / last), ukuran dikecilkan
+       supaya hemat tinggi di HP */
+    h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.7rem, 7.6vw, 2.4rem);
+        line-height: 1.05;
+    }
+
+    h1 span:last-child {
+        margin-top: -0.1em;
+        margin-left: 0.3em;
+        box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .side .kana {
+        top: 0;
+        margin: 0.3rem 0 0.9rem;
+        font-size: 0.95rem;
+    }
+
+    .hint {
+        display: none;
+    }
+
+    /* ---------- Navigasi: 4 tombol sejajar ---------- */
+    .side nav {
+        transform: none;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+
+    nav button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px; /* target sentuh minimum */
+        padding: 0.35em 0.3em 0.35em 0.4em;
+        border-left-width: 6px;
+        font-size: clamp(0.95rem, 4.4vw, 1.3rem);
+        letter-spacing: 0;
+        text-align: center;
+    }
+
+    nav button[aria-selected="true"] {
+        scale: 1.04;
+        translate: 0 0;
+        border-bottom-width: 4px;
+    }
+
+    /* ---------- Panel konten (scroll di dalam panel) ---------- */
     main {
+        display: flex;
+        flex-direction: column;
         min-height: 0;
         overflow: hidden;
     }
+
+    .panel {
+        flex: 1 1 auto;
+        align-self: stretch;
+        min-height: 0;
+        padding: 1.1rem 1.2rem 1.6rem 1.3rem;
+        border-left-width: 7px;
+        font-size: 1.1rem;
+    }
+
+    /* Panel proyek sudah punya scroll sendiri (.projects-list) */
+    .panel:not(#p-proj) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .panel:not(#p-proj),
+    .projects-list {
+        scrollbar-width: thin;
+        scrollbar-color: var(--red) transparent;
+    }
+
+    .panel:not(#p-proj)::-webkit-scrollbar,
+    .projects-list::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .panel:not(#p-proj)::-webkit-scrollbar-thumb,
+    .projects-list::-webkit-scrollbar-thumb {
+        background: var(--red);
+        border-radius: 10px;
+    }
+
+    .panel h2 {
+        margin-bottom: 0.8rem;
+        font-size: clamp(1.7rem, 8vw, 2.4rem);
+        border-width: 2px;
+    }
+
+    .panel p {
+        max-width: none;
+        margin: 0.3rem 0 0.8rem;
+    }
+
+    /* ---------- Foto profil: kecil, di kanan teks ---------- */
+    #profile-photo-display {
+        float: right;
+        width: 104px;
+        height: 138px;
+        margin: 0.2rem 0.6rem 0.8rem 0.9rem;
+
+        border-width: 3px;
+        outline-width: 2px;
+        box-shadow:
+            5px 5px 0 #111,
+            8px 8px 0 #e60012;
+    }
+
+    /* ---------- Skill ---------- */
+    .skill-switch {
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .skill-switch-btn {
+        min-height: 44px;
+        font-size: clamp(1.6rem, 8vw, 2.2rem);
+    }
+
+    .skill-switch-btn.active {
+        box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .skill-list {
+        gap: 0.6rem;
+    }
+
+    .skill-list span {
+        padding: 0.3em 0.7em;
+        border-left-width: 5px;
+        font-size: 1rem;
+        box-shadow: 3px 3px 0 var(--red);
+    }
+
+    .stat {
+        grid-template-columns: 6ch 1fr auto;
+        gap: 0.6rem;
+        margin: 0.7rem 0;
+        font-size: 0.95rem;
+    }
+
+    .pips {
+        gap: 4px;
+    }
+
+    .pips i {
+        width: clamp(10px, 3.4vw, 16px);
+        height: 14px;
+    }
+
+    .github-skill-header {
+        font-size: 16px;
+    }
+
+    /* ---------- Proyek ---------- */
+    .proj {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    .card {
+        padding: 0.8rem 1rem;
+        border-left-width: 8px;
+    }
+
+    .card h3 {
+        font-size: 1.35rem;
+    }
+
+    .card p {
+        font-size: 1.05rem;
+    }
+
+    /* ---------- Kontak ---------- */
+    .links {
+        gap: 0.6rem;
+    }
+
+    .links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.3em 1.1em;
+        font-size: 1.3rem;
+    }
+
+    /* ---------- Layar sangat kecil ---------- */
+    @media (max-width: 360px) {
+        .wrap {
+            gap: 0.8rem;
+        }
+
+        .panel {
+            font-size: 1rem;
+        }
+
+        #profile-photo-display {
+            width: 88px;
+            height: 116px;
+        }
+    }
 }
 
+
+/* ========================================
+   TOUCH DEVICE: matikan efek hover "nyangkut"
+======================================== */
+
+@media (hover: none) {
+    nav button:hover {
+        scale: 1;
+        background: var(--black);
+        color: var(--white);
+    }
+
+    nav button[aria-selected="true"]:hover {
+        background: var(--white);
+        color: var(--red);
+    }
+
+    .card:hover {
+        background: var(--white);
+        color: var(--black);
+        transform: none;
+    }
+
+    .card:hover .tag {
+        color: var(--red);
+    }
+
+    .skill-list span:hover {
+        background: var(--white);
+        color: var(--black);
+        transform: skewX(-7deg);
+    }
+
+    .skill-switch-btn:not(.active):hover {
+        opacity: 0.55;
+        color: var(--white);
+        transform: skewX(-8deg);
+    }
+
+    .links a:hover {
+        background: var(--red);
+        color: var(--white);
+        transform: none;
+    }
+
+    #profile-photo-display:hover {
+        transform: rotate(-5deg) skew(-2deg);
+        box-shadow:
+            5px 5px 0 #111,
+            8px 8px 0 #e60012;
+    }
+}
+
+
+/* ========================================
+   HP LANDSCAPE (tinggi layar pendek)
+   Tetap 2 kolom, sidebar dipadatkan
+======================================== */
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .wrap {
+        grid-template-columns: minmax(200px, 34%) 1fr;
+        grid-template-rows: minmax(0, 1fr);
+        gap: 2vw;
+        padding: 3vh 3vw;
+    }
+
+    .side {
+        justify-content: center;
+        overflow-y: auto;
+    }
+
+    .side .kana,
+    .hint {
+        display: none;
+    }
+
+    .call {
+        margin-bottom: 0.4rem;
+        font-size: 0.9rem;
+    }
+
+    h1 {
+        margin-bottom: 0.8rem;
+        font-size: clamp(1.4rem, 4.5vw, 2rem);
+    }
+
+    .side nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    nav button {
+        min-height: 38px;
+        font-size: 1.05rem;
+    }
+
+    .panel {
+        align-self: stretch;
+        min-height: 0;
+        padding: 0.9rem 1.1rem;
+        font-size: 1rem;
+    }
+
+    .panel:not(#p-proj) {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
 /* =====================================
    FIXED VIEWPORT - PERSONA 5 PORTFOLIO
 ===================================== */
