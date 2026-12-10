@@ -138,80 +138,159 @@ import "../styles/global.css";
         </main>
 
     </div>
-	<script>
-        import "../scripts/navigation.js";
-        import "../scripts/github.js";
-        import { supabase } from "../lib/supabase.js";
-        const profilePhoto = document.querySelector<HTMLImageElement>(
-            "#profile-photo-display"
-        );
+	
+<script>
+    import "../scripts/navigation.js";
+    import "../scripts/github.js";
+    import { supabase } from "../lib/supabase.js";
 
-        async function loadProfile() {
+    interface Profile {
+        id: number;
+        full_name: string | null;
+        title: string | null;
+        bio: string | null;
+        photo_url: string | null;
+        email: string | null;
+        github_url: string | null;
+        linkedin_url: string | null;
+    }
+
+    const PROFILE_CACHE_KEY = "phantom_profile_cache_v1";
+    const PROFILE_TIMEOUT = 8000;
+
+    const profilePhoto = document.querySelector<HTMLImageElement>(
+        "#profile-photo-display"
+    );
+
+    // Menampilkan data profil
+    function applyProfile(data: Profile): void {
+        const nameParts = (data.full_name || "").trim().split(/\s+/);
+
+        const firstName = document.querySelector("#sidebar-first-name");
+        const middleName = document.querySelector("#sidebar-middle-name");
+        const lastName = document.querySelector("#sidebar-last-name");
+
+        if (firstName) firstName.textContent = nameParts[0] || "";
+        if (middleName) middleName.textContent = nameParts[1] || "";
+        if (lastName) lastName.textContent = nameParts.slice(2).join(" ");
+
+        if (profilePhoto) {
+            if (data.photo_url) {
+                profilePhoto.src = data.photo_url;
+                profilePhoto.hidden = false;
+            } else {
+                profilePhoto.hidden = true;
+            }
+        }
+
+        const profileTitle = document.querySelector("#profile-title");
+        const profileBio = document.querySelector("#profile-bio");
+
+        if (profileTitle) profileTitle.textContent = data.title || "";
+        if (profileBio) profileBio.textContent = data.bio || "";
+
+        const emailLink = document.querySelector<HTMLAnchorElement>(
+            "#contact-email"
+        );
+        if (emailLink) {
+            emailLink.href = data.email ? `mailto:${data.email}` : "#";
+        }
+
+        const githubLink = document.querySelector<HTMLAnchorElement>(
+            "#contact-github"
+        );
+        if (githubLink) githubLink.href = data.github_url || "#";
+
+        const linkedinLink = document.querySelector<HTMLAnchorElement>(
+            "#contact-linkedin"
+        );
+        if (linkedinLink) linkedinLink.href = data.linkedin_url || "#";
+    }
+
+    // Membaca cache
+    function getProfileCache(): Profile | null {
+        try {
+            const cached = localStorage.getItem(PROFILE_CACHE_KEY);
+            return cached ? JSON.parse(cached) as Profile : null;
+        } catch {
+            return null;
+        }
+    }
+
+    // Menyimpan cache
+    function saveProfileCache(data: Profile): void {
+        try {
+            localStorage.setItem(
+                PROFILE_CACHE_KEY,
+                JSON.stringify(data)
+            );
+        } catch (error: unknown) {
+            console.warn("Gagal menyimpan cache profil:", error);
+        }
+    }
+
+    // Memuat profil
+    async function loadProfile(): Promise<void> {
+        const cachedProfile = getProfileCache();
+
+        // Tampilkan cache terlebih dahulu
+        if (cachedProfile) {
+            applyProfile(cachedProfile);
+            console.log("Profil dimuat dari cache.");
+        }
+
+        const controller = new AbortController();
+
+        const timeoutId = window.setTimeout(() => {
+            controller.abort();
+        }, PROFILE_TIMEOUT);
+
+        try {
             const { data, error } = await supabase
                 .from("profile")
                 .select("*")
                 .eq("id", 1)
-                .single();
+                .single()
+                .abortSignal(controller.signal);
 
-            if (error) {
-                console.error("Gagal mengambil profil:", error.message);
-                return;
+            if (error) throw error;
+            if (!data) throw new Error("Data profil tidak ditemukan.");
+
+            const profileData = data as Profile;
+
+            applyProfile(profileData);
+            saveProfileCache(profileData);
+
+            console.log("Profil berhasil diperbarui dari Supabase.");
+
+        } catch (error: unknown) {
+            console.error("Gagal memperbarui profil:", error);
+
+            if (cachedProfile) {
+                console.log("Menggunakan profil dari cache.");
+            } else {
+                const profileBio = document.querySelector("#profile-bio");
+
+                if (profileBio) {
+                    profileBio.textContent =
+                        "Deskripsi profil sementara tidak tersedia.";
+                }
             }
-
-            // Nama sidebar
-            const nameParts = (data.full_name || "").trim().split(/\s+/);
-
-            const firstName = document.querySelector("#sidebar-first-name");
-            const middleName = document.querySelector("#sidebar-middle-name");
-            const lastName = document.querySelector("#sidebar-last-name");
-
-            if (profilePhoto && data.photo_url) {
-                profilePhoto.src = data.photo_url;
-                profilePhoto.hidden = false;
-            }
-
-            if (firstName) firstName.textContent = nameParts[0] || "";
-            if (middleName) middleName.textContent = nameParts[1] || "";
-            if (lastName) lastName.textContent = nameParts.slice(2).join(" ");
-
-            // Jabatan dan deskripsi
-            const profileTitle = document.querySelector("#profile-title");
-            const profileBio = document.querySelector("#profile-bio");
-
-            if (profileTitle) {
-                profileTitle.textContent = data.title || "";
-            }
-
-            if (profileBio) {
-                profileBio.textContent = data.bio || "";
-            }
-
-            // Email
-            const emailLink = document.querySelector<HTMLAnchorElement>("#contact-email");
-            if (emailLink) {
-                emailLink.href = `mailto:${data.email || ""}`;
-            }
-
-            // GitHub
-            const githubLink = document.querySelector<HTMLAnchorElement>("#contact-github");
-            if (githubLink) {
-                githubLink.href = data.github_url || "#";
-            }
-
-            // LinkedIn
-            const linkedinLink = document.querySelector<HTMLAnchorElement>("#contact-linkedin");
-            if (linkedinLink) {
-                linkedinLink.href = data.linkedin_url || "#";
-            }
+        } finally {
+            window.clearTimeout(timeoutId);
         }
-        profilePhoto?.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-        });
+    }
 
-        profilePhoto?.addEventListener("dragstart", (event) => {
-            event.preventDefault();
-        });
+    // Mencegah foto disimpan melalui klik kanan atau drag
+    profilePhoto?.addEventListener("contextmenu", (event: MouseEvent) => {
+        event.preventDefault();
+    });
 
-        loadProfile();
-    </script>
+    profilePhoto?.addEventListener("dragstart", (event: DragEvent) => {
+        event.preventDefault();
+    });
+
+    loadProfile();
+</script>
+
 </MainLayout>
