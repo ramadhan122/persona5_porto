@@ -239,11 +239,6 @@ import "../styles/global.css";
             console.log("Profil dimuat dari cache.");
         }
 
-        const controller = new AbortController();
-
-        const timeoutId = window.setTimeout(() => {
-            controller.abort();
-        }, PROFILE_TIMEOUT);
 
         try {
             const { data, error } = await supabase
@@ -251,7 +246,6 @@ import "../styles/global.css";
                 .select("*")
                 .eq("id", 1)
                 .single()
-                .abortSignal(controller.signal);
 
             if (error) throw error;
             if (!data) throw new Error("Data profil tidak ditemukan.");
@@ -276,8 +270,6 @@ import "../styles/global.css";
                         "Deskripsi profil sementara tidak tersedia.";
                 }
             }
-        } finally {
-            window.clearTimeout(timeoutId);
         }
     }
 
